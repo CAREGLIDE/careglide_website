@@ -150,6 +150,26 @@ html.lenis body {
   visibility: hidden;
 }
 
+/* ── Home hero wordmark ───────────────────────────────────────────────────────
+ * Each letter is filled by a wide gradient, brand blue on the left and white on the right, and
+ * starts showing the white end. HeroPin slides the gradient with the scroll, so the blue
+ * glides across the letter with a soft edge.
+ */
+.glide-letter {
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    var(--color-brand) 0%,
+    var(--color-brand) 40%,
+    #fff 60%,
+    #fff 100%
+  );
+  background-size: 340% 100%;
+  background-position: 100% 0%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
 /* ── Page and hero entrances ─────────────────────────────────────────────── */
 @keyframes page-enter {
   from {

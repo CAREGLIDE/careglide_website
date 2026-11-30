@@ -2,15 +2,9 @@ import type { PhotoType } from "@/types";
 
 /**
  * Photos used across the site (public/images/photos).
- * The home hero comes from the Figma file; the rest are free stock photos from Unsplash
- * (see README "Photos"). Swap a file or an entry here to change a photo everywhere.
+ * They are free stock photos from Unsplash (see README "Photos and video"). Swap a file or an entry here to change a photo everywhere.
  */
 export const PHOTOS = {
-  heroHome: {
-    src: "/images/photos/hero-home.png",
-    alt: "Two clinicians reviewing a patient record on a tablet",
-    position: "50% 30%",
-  },
   nursePortrait: {
     src: "/images/photos/nurse-portrait.jpg",
     alt: "A nurse in scrubs laughing",

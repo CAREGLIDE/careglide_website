@@ -183,12 +183,12 @@ Reveals are plain CSS (`app/globals.css`), GSAP drives the scroll-linked parts, 
 switched off for visitors who ask their system for reduced motion. Pages stay server components:
 only the small pieces above run in the browser.
 
-### Photos
+### Photos and video
 
-Photos live in `public/images/photos` and are listed once in `constants/photos.ts`. The home hero
-comes from the Figma file. The others are stock photos from [Unsplash](https://unsplash.com/license)
-standing in for the grey placeholders in the design. Replace them with CareGlide's own photography
-when it exists, and confirm each licence before launch:
+Photos live in `public/images/photos` and are listed once in `constants/photos.ts`. They are stock
+photos from [Unsplash](https://unsplash.com/license) standing in for the grey placeholders in the
+design. Replace them with CareGlide's own photography when it exists, and confirm each licence
+before launch:
 
 | File                         | Unsplash photo | Photographer        |
 | ---------------------------- | -------------- | ------------------- |
@@ -207,6 +207,20 @@ when it exists, and confirm each licence before launch:
 | `team-clinical.jpg`          | `AZq99Wqunjs`  | Eros Reyes Cabrera  |
 | `team-product.jpg`           | `Of_m3hMsoAA`  | Jud Mackrill        |
 | `team-care.jpg`              | `2obyM4zYt3Y`  | Age Cymru           |
+
+The home hero is a video (`public/videos`, listed in `constants/videos.ts`): Pixabay clip
+[49811](https://pixabay.com/videos/doctor-tablet-hospital-nurse-49811/) by Hassas_Arts
+([Pixabay licence](https://pixabay.com/service/license-summary/)). It is encoded without sound
+for desktop (1600×900, 1.6 MB) and phones (540×960, cropped to the subject, 0.9 MB). The scroll
+moves it frame by frame, so it has a keyframe every 4 frames (`-g 4`): without that, seeking
+stutters. To re-encode a new clip:
+
+```bash
+ffmpeg -i source.mp4 -an -vf "scale=1600:900,fps=30" -c:v libx264 -preset slow -crf 28 \
+  -g 4 -keyint_min 4 -sc_threshold 0 -bf 0 -pix_fmt yuv420p -movflags +faststart hero-home.mp4
+# phone: add a centre crop before the scale, e.g. crop=608:1080:656:0,scale=540:960
+# poster: ffmpeg -i source.mp4 -frames:v 1 -vf "scale=1600:900" -q:v 4 hero-home-poster.jpg
+```
 
 The app previews inside the platform cards are drawn in code (`DashboardMock`, `PhoneMock`) from
 the sample data in `constants/platform.ts`.

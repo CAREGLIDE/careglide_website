@@ -10,14 +10,14 @@ interface SideNavLinkProps {
   /** The wordmark: slightly larger, medium weight. */
   brand?: boolean;
   onClick?: () => void;
-  className?: string;
+  onHover?: () => void;
   style?: CSSProperties;
 }
 
 /**
- * One pill in the side navigation. Idle it is frosted white; on hover it turns light blue,
- * leans toward the page and its label rolls up; pressed it dips; the current page is dark with
- * a brand-blue dot.
+ * One row in the side navigation panel. The row itself has no background: the panel slides a
+ * dark marker behind the current page and a soft highlight behind the hovered row (see
+ * SideNav), and the row only moves its own text.
  */
 export default function SideNavLink({
   href,
@@ -25,7 +25,7 @@ export default function SideNavLink({
   current,
   brand = false,
   onClick,
-  className,
+  onHover,
   style,
 }: SideNavLinkProps) {
   return (
@@ -33,36 +33,31 @@ export default function SideNavLink({
       href={href}
       aria-current={current ? "page" : undefined}
       onClick={onClick}
+      onMouseEnter={onHover}
+      onFocus={onHover}
       style={style}
       className={cn(
-        "group/link flex items-center rounded-full leading-none whitespace-nowrap ring-1 backdrop-blur-xl",
-        "transition-[translate,opacity,scale,background-color,color,box-shadow] duration-500 ease-out-expo",
-        "hover:-translate-x-6 active:scale-[0.94] active:duration-150",
-        brand ? "h-40 px-16 fs-17 font-medium tracking-[-0.05em]" : "h-34 px-14 fs-13 font-medium",
-        current
-          ? "bg-ink text-sky shadow-[0_10px_30px_rgba(11,19,34,0.28)] ring-ink"
-          : "bg-white/75 text-ink shadow-[0_6px_24px_rgba(11,19,34,0.08)] ring-ink/5 hover:bg-sky hover:shadow-[0_10px_30px_rgba(4,90,239,0.18)]",
-        className,
+        "group/link relative z-10 flex h-40 items-center r-12 px-14 leading-none whitespace-nowrap outline-offset-0",
+        "transition-[color,opacity,translate,scale] duration-500 ease-out-expo active:scale-[0.96] active:duration-150",
+        brand ? "fs-18 font-medium tracking-[-0.05em]" : "fs-14",
+        current ? "text-white" : "text-ink/75 hover:text-ink",
       )}
     >
       {/* The dot grows in beside the label of the current page. */}
       <span
         aria-hidden
         className={cn(
-          "block rounded-full bg-brand-bright transition-[width,height,margin,opacity] duration-500 ease-out-expo",
-          current ? "mr-8 size-6 opacity-100" : "mr-0 size-0 opacity-0",
+          "block shrink-0 rounded-full bg-brand-bright transition-[width,height,margin,opacity] duration-500 ease-out-expo",
+          current ? "mr-9 size-6 opacity-100" : "mr-0 size-0 opacity-0",
         )}
       />
-      <span className="relative -my-[0.3em] block overflow-hidden py-[0.3em]">
-        <span className="block transition-transform duration-500 ease-out-expo group-hover/link:-translate-y-[170%]">
-          {children}
-        </span>
-        <span
-          aria-hidden
-          className="absolute inset-x-0 top-[0.3em] block translate-y-[170%] transition-transform duration-500 ease-out-expo group-hover/link:translate-y-0"
-        >
-          {children}
-        </span>
+      <span
+        className={cn(
+          "block transition-transform duration-500 ease-out-expo",
+          !current && "group-hover/link:translate-x-4",
+        )}
+      >
+        {children}
       </span>
     </Link>
   );

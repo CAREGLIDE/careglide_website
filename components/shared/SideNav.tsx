@@ -10,27 +10,26 @@ import { useEffect, useState } from "react";
 const SCROLL_REST_MS = 320;
 /** Pause before the navigation first appears, so it follows the page's own entrance. */
 const ENTER_DELAY_MS = 700;
-/** Gap between one pill starting to move and the next. */
+/** Gap between one row fading in and the next, when the panel returns. */
 const STAGGER_MS = 45;
+/** Height of one row plus the gap under it, in rem (40px + 2px). The markers move in these steps. */
+const ROW_STEP_REM = 2.625;
 
-/** Slides a pill off the right edge while the page is moving. */
-const AWAY =
-  "group-data-[away=true]/nav:pointer-events-none group-data-[away=true]/nav:translate-x-[150%] group-data-[away=true]/nav:opacity-0";
-/** Keyboard users keep the navigation: focus inside it always brings the pills back. */
-const KEEP_ON_FOCUS =
-  "group-focus-within/nav:pointer-events-auto group-focus-within/nav:translate-x-0 group-focus-within/nav:translate-y-0 group-focus-within/nav:opacity-100";
-/** On phones the pills stay folded until Menu is tapped. */
-const FOLDED =
-  "max-lg:group-data-[open=false]/nav:pointer-events-none max-lg:group-data-[open=false]/nav:translate-y-12 max-lg:group-data-[open=false]/nav:opacity-0";
+/** Frosted glass: translucent, blurred, with a light rim on top and a soft shadow underneath. */
+const GLASS =
+  "bg-white/55 ring-1 ring-white/70 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_60px_rgba(11,19,34,0.16)]";
 
 /**
- * Site navigation: a column of pills down the right side of the screen, with the wordmark
- * (the way back to Home) on top. The pills slip away while the page is scrolling and return
- * when it comes to rest. On phones they fold into a Menu pill at the bottom right.
+ * Site navigation: one glass panel on the right side of the screen, with the wordmark (the way
+ * back to Home) on top of the page links. A dark marker sits behind the current page and
+ * glides to the new one after a click; a soft highlight follows the pointer. The panel slips
+ * away while the page is scrolling and returns when it comes to rest. On phones it folds
+ * behind a Menu button at the bottom right.
  */
 export default function SideNav() {
   const pathname = usePathname();
   const [away, setAway] = useState(true);
+  const [hovered, setHovered] = useState<number | null>(null);
   const [menu, setMenu] = useState({ open: false, pathname });
 
   // The menu belongs to the page it was opened on: navigating away folds it.
@@ -42,6 +41,7 @@ export default function SideNav() {
 
     const onScroll = () => {
       setAway(true);
+      setHovered(null);
       setMenu((current) => (current.open ? { ...current, open: false } : current));
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setAway(false), SCROLL_REST_MS);
@@ -63,59 +63,92 @@ export default function SideNav() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
+  // The wordmark is the Home link, so "Home" isn't listed twice.
+  const items = [
+    { href: HOME_PATH, label: APP_NAME, brand: true },
+    ...NAV_ITEMS.filter((item) => item.href !== HOME_PATH).map((item) => ({
+      ...item,
+      brand: false,
+    })),
+  ];
   const isCurrent = (href: string) =>
     href === HOME_PATH ? pathname === href : pathname.startsWith(href);
-  // The wordmark is the Home link, so "Home" isn't listed twice.
-  const links = NAV_ITEMS.filter((item) => item.href !== HOME_PATH);
-  // Pills leave together and come back one after another.
-  const delay = (index: number) => ({ transitionDelay: away ? "0ms" : `${index * STAGGER_MS}ms` });
+  const currentIndex = items.findIndex((item) => isCurrent(item.href));
+  const rowOffset = (index: number) => ({ translate: `0 ${index * ROW_STEP_REM}rem` });
 
   return (
     <nav
       aria-label="Main"
       data-away={away}
       data-open={open}
-      className="group/nav fixed right-16 bottom-20 z-50 flex flex-col items-end gap-6 lg:top-1/2 lg:bottom-auto lg:-translate-y-1/2"
+      className="group/nav fixed right-16 bottom-20 z-50 flex flex-col items-end gap-8 lg:top-1/2 lg:bottom-auto lg:-translate-y-1/2"
     >
-      <ul id="side-nav-links" className="flex flex-col items-end gap-6">
-        <li>
-          <SideNavLink
-            href={HOME_PATH}
-            current={isCurrent(HOME_PATH)}
-            brand
-            onClick={closeMenu}
-            style={delay(0)}
-            className={cn(AWAY, FOLDED, KEEP_ON_FOCUS)}
-          >
-            {APP_NAME}
-          </SideNavLink>
-        </li>
-        {links.map((item, index) => (
-          <li key={item.href}>
-            <SideNavLink
-              href={item.href}
-              current={isCurrent(item.href)}
-              onClick={closeMenu}
-              style={delay(index + 1)}
-              className={cn(AWAY, FOLDED, KEEP_ON_FOCUS)}
+      <div
+        id="side-nav-panel"
+        onMouseLeave={() => setHovered(null)}
+        onBlur={() => setHovered(null)}
+        className={cn(
+          "origin-bottom-right r-20 p-6 lg:origin-right",
+          GLASS,
+          "transition-[translate,opacity,scale,filter] duration-700 ease-out-expo",
+          // While the page moves, the panel slides off the right edge.
+          "group-data-[away=true]/nav:pointer-events-none group-data-[away=true]/nav:translate-x-[125%] group-data-[away=true]/nav:scale-[0.96] group-data-[away=true]/nav:opacity-0 group-data-[away=true]/nav:blur-[6px]",
+          // On phones it stays folded until Menu is tapped.
+          "max-lg:group-data-[open=false]/nav:pointer-events-none max-lg:group-data-[open=false]/nav:translate-y-12 max-lg:group-data-[open=false]/nav:scale-[0.92] max-lg:group-data-[open=false]/nav:opacity-0",
+          // Keyboard users keep the navigation: focus inside it always brings it back.
+          "focus-within:pointer-events-auto focus-within:translate-x-0 focus-within:translate-y-0 focus-within:scale-100 focus-within:opacity-100 focus-within:blur-none",
+        )}
+      >
+        <ul className="relative flex w-164 flex-col gap-2">
+          {/* Soft highlight that follows the pointer. */}
+          <li
+            aria-hidden
+            style={rowOffset(hovered ?? Math.max(currentIndex, 0))}
+            className={cn(
+              "pointer-events-none absolute inset-x-0 top-0 h-40 r-12 bg-ink/7 transition-[translate,opacity] duration-500 ease-out-expo",
+              hovered === null || hovered === currentIndex ? "opacity-0" : "opacity-100",
+            )}
+          />
+          {/* Dark marker behind the current page. It glides to the new page after a click. */}
+          <li
+            aria-hidden
+            style={rowOffset(Math.max(currentIndex, 0))}
+            className={cn(
+              "pointer-events-none absolute inset-x-0 top-0 h-40 r-12 bg-ink shadow-[0_10px_24px_rgba(11,19,34,0.3)] transition-[translate,opacity] duration-700 ease-out-expo",
+              currentIndex < 0 && "opacity-0",
+            )}
+          />
+          {items.map((item, index) => (
+            <li
+              key={item.href}
+              style={{ transitionDelay: away ? "0ms" : `${120 + index * STAGGER_MS}ms` }}
+              className="transition-[opacity,translate] duration-500 ease-out-expo group-data-[away=true]/nav:translate-x-8 group-data-[away=true]/nav:opacity-0"
             >
-              {item.label}
-            </SideNavLink>
-          </li>
-        ))}
-      </ul>
+              <SideNavLink
+                href={item.href}
+                current={index === currentIndex}
+                brand={item.brand}
+                onClick={closeMenu}
+                onHover={() => setHovered(index)}
+              >
+                {item.label}
+              </SideNavLink>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <button
         type="button"
         aria-expanded={open}
-        aria-controls="side-nav-links"
+        aria-controls="side-nav-panel"
         onClick={() => setMenu({ open: !open, pathname })}
-        style={delay(0)}
         className={cn(
-          "flex h-44 cursor-pointer items-center gap-9 rounded-full bg-ink px-18 fs-14 leading-none font-medium text-sky shadow-[0_10px_30px_rgba(11,19,34,0.28)] lg:hidden",
-          "transition-[translate,opacity,scale] duration-500 ease-out-expo active:scale-[0.94] active:duration-150",
-          AWAY,
-          KEEP_ON_FOCUS,
+          "flex h-46 cursor-pointer items-center gap-9 rounded-full px-18 fs-14 leading-none font-medium text-ink lg:hidden",
+          GLASS,
+          "transition-[translate,opacity,scale] duration-700 ease-out-expo active:scale-[0.94] active:duration-150",
+          "group-data-[away=true]/nav:pointer-events-none group-data-[away=true]/nav:translate-x-[150%] group-data-[away=true]/nav:opacity-0",
+          "focus-visible:pointer-events-auto focus-visible:translate-x-0 focus-visible:opacity-100",
         )}
       >
         {open ? "Close" : "Menu"}

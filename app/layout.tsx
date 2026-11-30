@@ -1,24 +1,13 @@
 import { env } from "@/config/env";
 import { APP_DESCRIPTION, APP_NAME, THEME_COLOR } from "@/config/website.config";
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
-import localFont from "next/font/local";
+import { Geist } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const geist = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-});
-
-const sfPro = localFont({
-  src: [
-    { path: "../public/fonts/SF Pro Text Regular.woff2", weight: "400", style: "normal" },
-    { path: "../public/fonts/SF Pro Text Medium.woff2", weight: "500", style: "normal" },
-    { path: "../public/fonts/SF Pro Text Semibold.woff2", weight: "600", style: "normal" },
-    { path: "../public/fonts/SF Pro Text Bold.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-sf-pro",
+  weight: ["400", "500"],
+  variable: "--font-geist",
 });
 
 export const metadata: Metadata = {
@@ -44,7 +33,13 @@ export const viewport: Viewport = { themeColor: THEME_COLOR };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${sfPro.variable}`}>
+    // The "js" class is added before paint; scroll reveals only hide content when it is present.
+    <html lang="en" className={geist.variable} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
+        />
+      </head>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

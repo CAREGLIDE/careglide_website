@@ -8,8 +8,13 @@ public website doesn't need (sign-in, Redux, the API layer).
 | --------------------- | ------------ |
 | http://localhost:3003 | `.next/`     |
 
-> **Status:** the project structure and tooling are in place. The pages are built from the Figma
-> design next; the home page is a placeholder until then.
+Pages: Home (`/`), About (`/about`), Platform (`/platform`), Careers (`/careers`) and Contact
+(`/contact`), built from the Figma file "CareGlide-app" (website "Design 5"), each with its desktop
+(1440) and mobile (393) design.
+
+> **Before launch:** fill in the contact details and social links in `config/website.config.ts`
+> (`CONTACT`, `SOCIAL_LINKS`, `LEGAL_PATH`), connect the contact form (`lib/contact.ts`), and review
+> the copy marked `TODO` in `constants/`.
 
 ---
 
@@ -149,6 +154,62 @@ Lint fails on any warning (`--max-warnings=0`).
 └── pnpm-workspace.yaml       pnpm settings only (allowed build scripts); this is not a workspace
 ```
 
+### Sizing: Figma pixels everywhere
+
+Class names use the numbers from Figma, and the page scales like the design:
+
+- Spacing utilities are in design pixels: `px-60` is 60px, `w-416` is 416px, `gap-14` is 14px.
+- `fs-48` sets a 48px font size and `r-20` a 20px radius (custom utilities in `app/globals.css`).
+- Letter spacing is written in `em`: Figma's tracking divided by the font size
+  (`-2.4px` on 48px text is `tracking-[-0.05em]`).
+- These are all `rem` underneath, and the root font size follows the viewport: below 393px the
+  mobile design scales down, and from 1024px to 1440px the desktop design scales down. Above
+  1440px the content stays 1440px wide and centred.
+- Write the mobile value first and the desktop value with `lg:` (`fs-32 lg:fs-48`).
+
+### Motion
+
+| Piece                                 | Use it for                                                                   |
+| ------------------------------------- | ---------------------------------------------------------------------------- |
+| `components/shared/ScrollEffects.tsx` | Mounted once in `SiteLayout`: Lenis smooth scrolling and the reveal observer |
+| `data-reveal` attribute               | Any block that should rise in when scrolled to. Stagger with `revealDelay()` |
+| `components/shared/RevealText.tsx`    | Headings and paragraphs that rise in line by line (GSAP SplitText)           |
+| `components/shared/Photo.tsx`         | Every photo: wipe-open reveal and scroll parallax                            |
+| `components/shared/Parallax.tsx`      | Anything else that should drift while scrolling                              |
+| `animate-rise-in`, `animate-fade-up`  | Entrances that play on page load (heroes). Delay with `enterDelay()`         |
+
+Reveals are plain CSS (`app/globals.css`), GSAP drives the scroll-linked parts, and everything is
+switched off for visitors who ask their system for reduced motion. Pages stay server components:
+only the small pieces above run in the browser.
+
+### Photos
+
+Photos live in `public/images/photos` and are listed once in `constants/photos.ts`. The home hero
+comes from the Figma file. The others are stock photos from [Unsplash](https://unsplash.com/license)
+standing in for the grey placeholders in the design. Replace them with CareGlide's own photography
+when it exists, and confirm each licence before launch:
+
+| File                         | Unsplash photo | Photographer        |
+| ---------------------------- | -------------- | ------------------- |
+| `nurse-portrait.jpg`         | `Z0MkM1a4wfg`  | Tuto Patiño Alvarez |
+| `patient-at-home.jpg`        | `K8yXdp7kAco`  | Tim Myrzakhan       |
+| `nurse-with-patient.jpg`     | `3zClMxRfvKg`  | Rodrigo Rodrigues   |
+| `care-team.jpg`              | `eQ_1zrZx8S0`  | Andrew Rivera       |
+| `home-visit.jpg`             | `qW3DLnehg9w`  | Age Cymru           |
+| `reading-at-table.jpg`       | `J0benOYAPbw`  | Mufid Majnun        |
+| `clinicians-tablet.jpg`      | `DbCfSrTnflA`  | Nappy               |
+| `team-collaborating.jpg`     | `NK2PfIZOQkA`  | Vitaly Gariev       |
+| `team-at-table.jpg`          | `g1Kr4Ozfoac`  | Brooke Cagle        |
+| `video-call.jpg`             | `DHrmBvaey5g`  | Vitaly Gariev       |
+| `blood-pressure-monitor.jpg` | `i1iqQRLULlg`  | Mockup Graphics     |
+| `doctor-writing.jpg`         | `8WYkI3cEZm8`  | Vitaly Gariev       |
+| `team-clinical.jpg`          | `AZq99Wqunjs`  | Eros Reyes Cabrera  |
+| `team-product.jpg`           | `Of_m3hMsoAA`  | Jud Mackrill        |
+| `team-care.jpg`              | `2obyM4zYt3Y`  | Age Cymru           |
+
+The app previews inside the platform cards are drawn in code (`DashboardMock`, `PhoneMock`) from
+the sample data in `constants/platform.ts`.
+
 ### SEO and link previews
 
 Search and sharing metadata is set once, for the whole site:
@@ -180,6 +241,7 @@ Search and sharing metadata is set once, for the whole site:
 | Styling    | Tailwind CSS v4 (no `tailwind.config`; theme lives in `app/globals.css` under `@theme`)            |
 | Components | shadcn/ui (`class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css`), `lucide-react` |
 | Quality    | ESLint 9 + `eslint-config-next` (held at 9 for the same reason), Prettier + Tailwind class sorting |
+| Motion     | Lenis (smooth scrolling), GSAP (ScrollTrigger, SplitText), CSS transitions                         |
 | Tooling    | pnpm, GitHub Actions, Dependabot                                                                   |
 
 **Next.js 16 note:** this is newer than most tutorials and AI training data, and some APIs and

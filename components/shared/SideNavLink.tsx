@@ -7,25 +7,30 @@ interface SideNavLinkProps {
   children: ReactNode;
   /** This is the page being viewed. */
   current: boolean;
-  /** The wordmark: slightly larger, medium weight. */
+  /** This row is at the centre of the wheel. */
+  focused: boolean;
+  /** The wordmark: tighter tracking, like the logo. */
   brand?: boolean;
   onClick?: () => void;
-  onHover?: () => void;
+  /** Keyboard focus turns the wheel to this row. */
+  onFocus?: () => void;
+  /** Position on the wheel, set by SideNav. */
   style?: CSSProperties;
 }
 
 /**
- * One row in the side navigation panel. The row itself has no background: the panel slides a
- * dark marker behind the current page and a soft highlight behind the hovered row (see
- * SideNav), and the row only moves its own text.
+ * One item hanging off the navigation's rail: its label, then a short arm reaching the rail,
+ * ending in a knot. The current page is bolder, brand blue, and its knot is a filled dot.
+ * On hover the label leans away from the rail, turns blue and its arm reaches out.
  */
 export default function SideNavLink({
   href,
   children,
   current,
+  focused,
   brand = false,
   onClick,
-  onHover,
+  onFocus,
   style,
 }: SideNavLinkProps) {
   return (
@@ -33,32 +38,43 @@ export default function SideNavLink({
       href={href}
       aria-current={current ? "page" : undefined}
       onClick={onClick}
-      onMouseEnter={onHover}
-      onFocus={onHover}
+      onFocus={onFocus}
       style={style}
       className={cn(
-        "group/link relative z-10 flex h-40 items-center r-12 px-14 leading-none whitespace-nowrap outline-offset-0",
-        "transition-[color,opacity,translate,scale] duration-500 ease-out-expo active:scale-[0.96] active:duration-150",
-        brand ? "fs-18 font-medium tracking-[-0.05em]" : "fs-14",
-        current ? "text-white" : "text-ink/75 hover:text-ink",
+        "group/link absolute top-1/2 right-0 flex h-36 origin-right items-center gap-10 pl-16 leading-none whitespace-nowrap",
+        "transition-[transform,opacity,color] duration-700 ease-out-expo will-change-transform",
+        current ? "text-brand" : "text-ink hover:text-brand",
       )}
     >
-      {/* The dot grows in beside the label of the current page. */}
-      <span
-        aria-hidden
-        className={cn(
-          "block shrink-0 rounded-full bg-brand-bright transition-[width,height,margin,opacity] duration-500 ease-out-expo",
-          current ? "mr-9 size-6 opacity-100" : "mr-0 size-0 opacity-0",
-        )}
-      />
       <span
         className={cn(
-          "block transition-transform duration-500 ease-out-expo",
-          !current && "group-hover/link:translate-x-4",
+          "block transition-[translate,scale,font-weight] duration-500 ease-out-expo group-hover/link:-translate-x-3 group-active/link:scale-[0.94] group-active/link:duration-150",
+          brand ? "fs-17 tracking-[-0.05em]" : "fs-15 tracking-[-0.01em]",
+          current || brand ? "font-medium" : "font-normal",
         )}
       >
         {children}
       </span>
+      {/* The arm: grows when the row is at the centre of the wheel. */}
+      <span
+        aria-hidden
+        className={cn(
+          "block h-px origin-right bg-current transition-[width,opacity] duration-700 ease-out-expo",
+          focused
+            ? "w-18 opacity-60"
+            : "w-9 opacity-30 group-hover/link:w-18 group-hover/link:opacity-60",
+        )}
+      />
+      {/* The knot on the rail: a filled dot for the current page, a small ring otherwise. */}
+      <span
+        aria-hidden
+        className={cn(
+          "block shrink-0 rounded-full transition-[width,height,background-color,box-shadow,margin] duration-700 ease-out-expo",
+          current
+            ? "-mr-3 size-7 bg-brand shadow-[0_0_0_4px_rgba(4,90,239,0.16)]"
+            : "-mr-2 size-5 bg-white/70 shadow-[inset_0_0_0_1px_rgba(11,19,34,0.45)]",
+        )}
+      />
     </Link>
   );
 }

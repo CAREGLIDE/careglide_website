@@ -115,16 +115,18 @@ server to size or keep awake.
 
 1. On vercel.com: **Add New → Project**, import `CAREGLIDE/careglide_website`. Leave the
    framework (Next.js), root directory and build settings as detected.
-2. **Environment variables** (Settings → Environment Variables). The committed `.env.production`
-   already supplies working values, so the first deploy needs none. Set these once the address
-   is known:
+2. **Environment variables** (Settings → Environment Variables). None are required for the
+   first deploy. Set these once the address is known:
 
    | Variable               | Production                                    | Preview                              |
    | ---------------------- | --------------------------------------------- | ------------------------------------ |
-   | `NEXT_PUBLIC_SITE_URL` | the live address, e.g. `https://careglide.ai` | leave unset                          |
+   | `NEXT_PUBLIC_SITE_URL` | the live address, e.g. `https://careglide.ai` | don't add it                         |
    | `NEXT_PUBLIC_APP_ENV`  | `production` (the default)                    | `staging`, so previews say `noindex` |
-
-   `NEXT_PUBLIC_*` values are read at build time: redeploy after changing one.
+   - A variable set on Vercel **overrides** the committed `.env.production`, even when its value
+     is blank. Don't add `NEXT_PUBLIC_SITE_URL` with an empty value: remove it instead.
+   - When `NEXT_PUBLIC_SITE_URL` is missing or blank, the build uses the project's Vercel
+     address (`next.config.ts`).
+   - `NEXT_PUBLIC_*` values are read at build time: redeploy after changing one.
 
 3. **Deploy.** `main` becomes the production site; every other branch and pull request gets its
    own preview address.

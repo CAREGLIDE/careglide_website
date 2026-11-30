@@ -8,3 +8,4 @@ public
 next-env.d.ts
 # API specs (large, generated)
 *docs*.json
+.impeccable

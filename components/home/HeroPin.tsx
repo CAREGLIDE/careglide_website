@@ -120,7 +120,8 @@ export default function HeroPin({ children, className }: HeroPinProps) {
   }, []);
 
   return (
-    <section ref={ref} className={className}>
+    // data-hide-header: the site header stays away while the hero (and its wordmark) is on screen.
+    <section ref={ref} data-hide-header className={className}>
       {children}
     </section>
   );

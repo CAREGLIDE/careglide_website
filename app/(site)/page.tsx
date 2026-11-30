@@ -1,11 +1,21 @@
-import { APP_DESCRIPTION, APP_NAME } from "@/config/website.config";
+import FeaturedSection from "@/components/home/FeaturedSection";
+import HeroSection from "@/components/home/HeroSection";
+import PlatformSection from "@/components/home/PlatformSection";
+import StatementSection from "@/components/home/StatementSection";
+import CtaSection from "@/components/shared/CtaSection";
+import PhotoPanel from "@/components/shared/PhotoPanel";
+import { HOME_PEOPLE } from "@/constants/home";
+import { PHOTOS } from "@/constants/photos";
 
-/** Placeholder home page, replaced when the Figma design is built. */
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-3 px-6 text-center">
-      <h1 className="text-3xl font-semibold text-heading">{APP_NAME}</h1>
-      <p className="max-w-md text-muted">{APP_DESCRIPTION}</p>
-    </main>
+    <>
+      <HeroSection />
+      <StatementSection />
+      <PhotoPanel photo={PHOTOS.careTeam} eyebrow={HOME_PEOPLE.eyebrow} body={HOME_PEOPLE.body} />
+      <PlatformSection />
+      <FeaturedSection />
+      <CtaSection />
+    </>
   );
 }

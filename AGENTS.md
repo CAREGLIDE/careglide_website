@@ -28,6 +28,11 @@ Do these steps in order. Stop and tell the user if one fails.
   Before writing Next.js code, read the relevant guide in `node_modules/next/dist/docs/`.
 - **Build from Figma, exactly.** Match the design's spacing, type and colours, and keep every
   page responsive. Put colours and fonts in `app/globals.css` under `@theme`, not in components.
+- **Sizes are Figma pixels.** Spacing utilities are design pixels (`px-60`), `fs-48` is a 48px
+  font size, `r-20` a 20px radius, tracking is in `em`. Never use arbitrary `px` values
+  (`text-[48px]`): they don't scale with the viewport. See README "Sizing".
+- **Motion comes from the shared pieces**: `data-reveal`, `RevealText`, `Photo`, `Parallax`
+  (README "Motion"). Don't add another scroll or animation library.
 - **Reuse before you write.** A piece used on more than one page or section goes in
   `components/shared/`. Text and lists that drive a section (nav links, features, FAQs) go in
   `constants/` or `config/website.config.ts`, with their types in `types/`.

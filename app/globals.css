@@ -1,25 +1,223 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@theme inline {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-sf: var(--font-sf-pro), sans-serif;
+/*
+ * Sizing: every spacing utility is in design pixels (p-60 = 60px in Figma), and so are the
+ * custom fs-* (font size) and r-* (radius) utilities below. They are rem-based, and the root
+ * font size follows the viewport, so the page keeps Figma's proportions:
+ *   - below 393px wide it scales down from the mobile design (393px)
+ *   - from 1024px to 1440px it scales down from the desktop design (1440px)
+ */
+@theme {
+  --spacing: 0.0625rem;
 }
 
-/* CareGlide colours, shared with the dashboards. Extend from the website's Figma file. */
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+}
+
+/* Colours from the Figma file (CareGlide-app, website "Design 5"). */
 @theme {
-  /* Brand */
   --color-brand: #045aef;
-  --color-brand-50: #dae8ff;
-  --color-brand-200: #8cb3f8;
-  --color-brand-soft: #eff4ff;
+
+  /* Dark surfaces */
+  --color-ink: #0b1322;
+  --color-navy: #16264d;
+  --color-navy-deep: #0d1b3d;
+  --color-navy-screen: #1a2947;
+  --color-navy-soft: #2a3f74;
+  --color-navy-field: #16223f;
+
+  /* Light surfaces */
+  --color-sky: #dce8ff;
+  --color-sky-deep: #b9cdf5;
+  --color-mist: #f3f5f8;
 
   /* Text */
-  --color-heading: #111827;
-  --color-body: #374151;
-  --color-muted: #6b7280;
+  --color-slate: #667089;
+  --color-slate-strong: #4a5368;
+  --color-on-dark: #c9d6ee;
+  --color-on-dark-muted: #8492ae;
+  --color-on-card: #c4d0e8;
 
-  /* Surfaces and lines */
-  --color-canvas: #f5f7fa;
-  --color-line: #e5e7eb;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-smooth: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@utility fs-* {
+  font-size: calc(--value(number) * 0.0625rem);
+}
+
+@utility r-* {
+  border-radius: calc(--value(number) * 0.0625rem);
+}
+
+html {
+  font-size: min(100%, calc(100vw / 24.5625));
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (min-width: 1024px) {
+  html {
+    font-size: min(100%, calc(100vw / 90));
+  }
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-brand);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+/* ── Lenis smooth scroll ─────────────────────────────────────────────────── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ── Scroll reveals (see components/shared/ScrollEffects.tsx) ─────────────────
+ * Add data-reveal to an element; it animates in once when it enters the viewport.
+ *   data-reveal          rise and fade
+ *   data-reveal="fade"   fade only
+ *   data-reveal="clip"   the first child wipes open from the bottom and settles from a zoom (photos)
+ * Delay with the --reveal-delay custom property (lib/motion.ts: revealDelay()).
+ * Only active once JavaScript has added the "js" class, so content is never hidden without it.
+ */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 2rem, 0);
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 1.2s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.js [data-reveal="fade"] {
+  transform: none;
+}
+
+/* The wipe is on the first child: a clipped element would never count as "in view". */
+.js [data-reveal="clip"] {
+  opacity: 1;
+  transform: none;
+}
+
+.js [data-reveal="clip"] > :first-child {
+  clip-path: inset(100% 0 0 0);
+  transform: scale(1.18);
+  transition:
+    clip-path 1.3s var(--ease-out-expo),
+    transform 1.8s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: clip-path, transform;
+}
+
+.js [data-reveal].is-inview {
+  opacity: 1;
+  transform: none;
+}
+
+.js [data-reveal="clip"].is-inview > :first-child {
+  clip-path: inset(0 0 0 0);
+  transform: none;
+}
+
+/* Headings split into lines by RevealText stay hidden until the split is ready. */
+.js [data-reveal-text] {
+  visibility: hidden;
+}
+
+/* ── Page and hero entrances ─────────────────────────────────────────────── */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 110%, 0);
+  }
+}
+
+@keyframes settle-in {
+  from {
+    transform: scale(1.14);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.5rem, 0);
+  }
+}
+
+@utility animate-page-enter {
+  animation: page-enter 0.6s var(--ease-out-expo) both;
+}
+
+@utility animate-rise-in {
+  animation: rise-in 1.2s var(--ease-out-expo) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+@utility animate-settle-in {
+  animation: settle-in 2.4s var(--ease-out-expo) both;
+}
+
+@utility animate-fade-up {
+  animation: fade-up 1s var(--ease-out-expo) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal],
+  .js [data-reveal="clip"] > :first-child {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+
+  .js [data-reveal-text] {
+    visibility: visible;
+  }
+
+  .animate-page-enter,
+  .animate-rise-in,
+  .animate-settle-in,
+  .animate-fade-up {
+    animation: none;
+  }
+}
+
+/* Lines created by RevealText: room for descenders inside the clipping mask. */
+.split-line-mask {
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
 }

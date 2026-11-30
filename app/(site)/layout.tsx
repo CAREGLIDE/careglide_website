@@ -1,4 +1,5 @@
-/** Wraps every public page. The header and footer go here once they are built (layouts/SiteLayout.tsx). */
+import SiteLayout from "@/layouts/SiteLayout";
+
 export default function SiteGroupLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return children;
+  return <SiteLayout>{children}</SiteLayout>;
 }

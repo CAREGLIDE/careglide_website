@@ -98,13 +98,44 @@ When you add a variable, add it to **every** `.env.<environment>` file and `.env
 | [Dependabot](.github/dependabot.yml)   | Weekly                                         | Opens dependency update PRs against `dev`                     |
 
 - Run the same checks locally before pushing: `pnpm check`.
-- **Deploy step:** the Deploy workflow builds and uploads the app (`.next/`), but the actual
-  upload to a server is a placeholder. Add your hosting provider's step at the `TODO` in
-  `deploy.yml`. Store its credentials as secrets on the matching GitHub environment
-  (`development`, `staging`, `production`).
+- **Deploy step:** the Deploy workflow builds and uploads the app (`.next/`) as a check; the
+  site itself is hosted on Vercel (see [Hosting](#hosting-vercel) below), which deploys on its
+  own when a branch is pushed.
 - **Branch protection:** in GitHub → Settings → Branches, protect `main` and `staging` (require a
   PR and a passing **CI** check before merging). GitHub only allows this on public repositories or
   on a paid plan.
+
+### Hosting (Vercel)
+
+The site is set up for [Vercel](https://vercel.com): `vercel.json` tells it to install and build
+with pnpm, and Vercel recognises Next.js on its own. Every page is prerendered, so there is no
+server to size or keep awake.
+
+**First deploy**
+
+1. On vercel.com: **Add New → Project**, import `CAREGLIDE/careglide_website`. Leave the
+   framework (Next.js), root directory and build settings as detected.
+2. **Environment variables** (Settings → Environment Variables). The committed `.env.production`
+   already supplies working values, so the first deploy needs none. Set these once the address
+   is known:
+
+   | Variable               | Production                                    | Preview                              |
+   | ---------------------- | --------------------------------------------- | ------------------------------------ |
+   | `NEXT_PUBLIC_SITE_URL` | the live address, e.g. `https://careglide.ai` | leave unset                          |
+   | `NEXT_PUBLIC_APP_ENV`  | `production` (the default)                    | `staging`, so previews say `noindex` |
+
+   `NEXT_PUBLIC_*` values are read at build time: redeploy after changing one.
+
+3. **Deploy.** `main` becomes the production site; every other branch and pull request gets its
+   own preview address.
+4. **Domain** (Settings → Domains): add the real domain, then set `NEXT_PUBLIC_SITE_URL` to it
+   and redeploy, so link previews and the sitemap use the right address.
+
+**If the install step fails on the pnpm version**, add the environment variable
+`ENABLE_EXPERIMENTAL_COREPACK=1`: it makes Vercel use the pnpm version pinned in `package.json`.
+
+`pnpm start` still works for any Node host: it listens on `$PORT` (3003 if unset) on all
+interfaces.
 
 ---
 
@@ -258,6 +289,7 @@ Search and sharing metadata is set once, for the whole site:
 | Components | shadcn/ui (`class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css`), `lucide-react` |
 | Quality    | ESLint 9 + `eslint-config-next` (held at 9 for the same reason), Prettier + Tailwind class sorting |
 | Motion     | Lenis (smooth scrolling), GSAP (ScrollTrigger, SplitText), CSS transitions                         |
+| Hosting    | Vercel                                                                                             |
 | Tooling    | pnpm, GitHub Actions, Dependabot                                                                   |
 
 **Next.js 16 note:** this is newer than most tutorials and AI training data, and some APIs and

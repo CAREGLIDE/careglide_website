@@ -208,18 +208,19 @@ before launch:
 | `team-product.jpg`           | `Of_m3hMsoAA`  | Jud Mackrill        |
 | `team-care.jpg`              | `2obyM4zYt3Y`  | Age Cymru           |
 
-The home hero is a video (`public/videos`, listed in `constants/videos.ts`): Pixabay clip
-[49811](https://pixabay.com/videos/doctor-tablet-hospital-nurse-49811/) by Hassas_Arts
-([Pixabay licence](https://pixabay.com/service/license-summary/)). It is encoded without sound
-for desktop (1600×900, 1.6 MB) and phones (540×960, cropped to the subject, 0.9 MB). The scroll
+The home hero is a video (`public/videos`, listed in `constants/videos.ts`), made from the clip
+the team supplied, kept as `media-source/doctor_video.mp4` (the source only: it is not served).
+It is encoded without sound for desktop (1204×720, black side bars cropped off, 2.4 MB) and
+phones (540×958, cropped to the doctor on the left as in the mobile design, 1.1 MB). The scroll
 moves it frame by frame, so it has a keyframe every 4 frames (`-g 4`): without that, seeking
 stutters. To re-encode a new clip:
 
 ```bash
-ffmpeg -i source.mp4 -an -vf "scale=1600:900,fps=30" -c:v libx264 -preset slow -crf 28 \
-  -g 4 -keyint_min 4 -sc_threshold 0 -bf 0 -pix_fmt yuv420p -movflags +faststart hero-home.mp4
-# phone: add a centre crop before the scale, e.g. crop=608:1080:656:0,scale=540:960
-# poster: ffmpeg -i source.mp4 -frames:v 1 -vf "scale=1600:900" -q:v 4 hero-home-poster.jpg
+ffmpeg -i media-source/doctor_video.mp4 -an -vf "crop=1204:720:38:0,fps=24" -c:v libx264 \
+  -preset slow -crf 24 -g 4 -keyint_min 4 -sc_threshold 0 -bf 0 -pix_fmt yuv420p \
+  -movflags +faststart public/videos/hero-home.mp4
+# phone: -vf "crop=406:720:330:0,scale=540:958,fps=24" -crf 25 → hero-home-mobile.mp4
+# posters: ffmpeg -i public/videos/hero-home.mp4 -frames:v 1 -q:v 3 hero-home-poster.jpg
 ```
 
 The app previews inside the platform cards are drawn in code (`DashboardMock`, `PhoneMock`) from

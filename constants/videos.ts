@@ -7,7 +7,7 @@ import type { VideoType } from "@/types";
  */
 export const VIDEOS = {
   heroHome: {
-    label: "A doctor in a white coat reviewing a patient record on a tablet",
+    label: "Two clinicians reviewing a patient record on a tablet",
     desktop: { mp4: "/videos/hero-home.mp4", poster: "/images/photos/hero-home-poster.jpg" },
     mobile: {
       mp4: "/videos/hero-home-mobile.mp4",

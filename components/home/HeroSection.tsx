@@ -21,15 +21,11 @@ export default function HeroSection() {
         playback="scroll"
         className="absolute inset-0 animate-settle-in"
       />
-      {/* Grades the bright footage to the deep blue of the design, so white type reads on it. */}
-      <div className="absolute inset-0 bg-[#7f99d8] mix-blend-multiply" />
-      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(4,90,239,0.2)_86.57%,rgba(255,255,255,0.2))]" />
-
       <div className="absolute inset-0 mx-auto max-w-1440">
         <p
           aria-hidden
           data-glide-frame
-          className="absolute inset-x-0 top-30 flex justify-center overflow-hidden pb-[0.24em] fs-84 leading-[0.82] font-medium tracking-[-0.07em] whitespace-nowrap lg:top-32 lg:fs-308"
+          className="absolute inset-x-0 top-30 flex justify-center fs-84 leading-[0.82] font-medium tracking-[-0.07em] whitespace-nowrap lg:top-32 lg:fs-308"
         >
           {HOME_HERO.wordmark.map((word, wordIndex) => {
             const offset = HOME_HERO.wordmark.slice(0, wordIndex).join("").length;

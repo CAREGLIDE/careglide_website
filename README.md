@@ -13,7 +13,8 @@ Pages: Home (`/`), About (`/about`), Platform (`/platform`), Careers (`/careers`
 (1440) and mobile (393) design.
 
 > **Before launch:** fill in the contact details and social links in `config/website.config.ts`
-> (`CONTACT`, `SOCIAL_LINKS`, `LEGAL_PATH`), connect the contact form (`lib/contact.ts`), and review
+> (`CONTACT`, `SOCIAL_LINKS`, `LEGAL_PATH`; until then the footer and Contact page show the
+> design's bracketed placeholders), connect the contact form (`lib/contact.ts`), and review
 > the copy marked `TODO` in `constants/`.
 
 ---

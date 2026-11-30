@@ -1,26 +1,21 @@
-import { APP_NAME, CONTACT, SOCIAL_LINKS } from "@/config/website.config";
+import ContactLink from "@/components/shared/ContactLink";
+import { APP_NAME, SOCIAL_LINKS } from "@/config/website.config";
 import { CONTACT_OFFICE } from "@/constants/contact";
+import { getContactLine } from "@/lib/contact-details";
 import type { ContactDetail } from "@/types";
 
 const LINK =
   "bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[background-size,color] duration-500 ease-out-expo hover:bg-[length:100%_1px] hover:text-brand";
 
-/** Head-office card: address, email, phone and social links. Rows without a value are left out. */
+/** Head-office card: address, email, phone and social links. */
 export default function OfficeCard() {
   const { labels } = CONTACT_OFFICE;
-  const socials = SOCIAL_LINKS.filter((link) => link.href);
 
   const details: ContactDetail[] = [
-    { label: labels.address, value: CONTACT.address },
-    { label: labels.email, value: CONTACT.email, href: `mailto:${CONTACT.email}` },
-    {
-      label: labels.phone,
-      value: CONTACT.phone,
-      href: `tel:${CONTACT.phone.replace(/[^+\d]/g, "")}`,
-    },
-  ].filter((detail) => detail.value);
-
-  const isEmpty = details.length === 0 && socials.length === 0;
+    { label: labels.address, line: getContactLine("address") },
+    { label: labels.email, line: getContactLine("email") },
+    { label: labels.phone, line: getContactLine("phone") },
+  ];
 
   return (
     <div
@@ -30,37 +25,29 @@ export default function OfficeCard() {
       <p className="fs-15 leading-[1.1] text-slate">{CONTACT_OFFICE.eyebrow}</p>
       <h2 className="fs-30 leading-[1.1] tracking-[-0.045em] lg:fs-38">{APP_NAME}</h2>
 
-      {isEmpty && <p className="max-w-300 fs-15 leading-[1.6]">{CONTACT_OFFICE.fallback}</p>}
-
       {details.map((detail) => (
         <div key={detail.label} className="fs-15 leading-[1.6]">
           <p>{detail.label}</p>
           <p className="whitespace-pre-line">
-            {detail.href ? (
-              <a href={detail.href} className={LINK}>
-                {detail.value}
-              </a>
-            ) : (
-              detail.value
-            )}
+            <ContactLink line={detail.line} className={LINK} />
           </p>
         </div>
       ))}
 
-      {socials.length > 0 && (
-        <div className="fs-15 leading-[1.6]">
-          <p>{labels.follow}</p>
-          <ul>
-            {socials.map((link) => (
-              <li key={link.label}>
-                <a href={link.href} target="_blank" rel="noreferrer" className={LINK}>
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div className="fs-15 leading-[1.6]">
+        <p>{labels.follow}</p>
+        <ul>
+          {SOCIAL_LINKS.map((link) => (
+            <li key={link.label}>
+              <ContactLink
+                line={{ value: link.label, href: link.href || undefined }}
+                className={LINK}
+                external
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

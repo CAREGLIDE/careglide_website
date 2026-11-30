@@ -29,7 +29,7 @@ export const SITEMAP_PATHS: string[] = NAV_ITEMS.map((item) => item.href);
 
 /**
  * Company contact details. TODO: fill these in.
- * An empty value is simply not shown, so nothing made-up reaches the live site.
+ * Until a value is set, the site shows the matching CONTACT_PLACEHOLDER as plain text (no link).
  */
 export const CONTACT: { address: string; phone: string; email: string } = {
   address: "",
@@ -37,7 +37,14 @@ export const CONTACT: { address: string; phone: string; email: string } = {
   email: "",
 };
 
-/** Social profiles. TODO: add the real URLs. Links without a URL are not shown. */
+/** Stand-ins from the Figma design, shown while a contact detail is still empty. */
+export const CONTACT_PLACEHOLDER: typeof CONTACT = {
+  address: "[Office address]",
+  phone: "[Phone]",
+  email: "[Email]",
+};
+
+/** Social profiles. TODO: add the real URLs. A profile without a URL is shown as plain text. */
 export const SOCIAL_LINKS: NavItemType[] = [
   { href: "", label: "LinkedIn" },
   { href: "", label: "Instagram" },

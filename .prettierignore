@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.turbo
+coverage
+pnpm-lock.yaml
+public
+next-env.d.ts
+# API specs (large, generated)
+*docs*.json

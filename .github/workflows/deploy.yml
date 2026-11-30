@@ -1,0 +1,62 @@
+name: Deploy
+
+# Branch -> environment:
+#   dev     -> development
+#   staging -> staging
+#   main    -> production
+# The app is built with its committed .env.<environment> file.
+on:
+  push:
+    branches: [dev, staging, main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || github.ref_name == 'staging' && 'staging' || 'development' }}
+    env:
+      APP_ENV: ${{ github.ref_name == 'main' && 'production' || github.ref_name == 'staging' && 'staging' || 'development' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build for ${{ env.APP_ENV }}
+        run: pnpm build:${{ env.APP_ENV }}
+
+      # This app runs as a Next.js server: the build is the `.next/` folder.
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-${{ env.APP_ENV }}
+          path: |
+            .next
+            !.next/cache
+          if-no-files-found: error
+          # `.next` is a dot-folder; upload-artifact skips those unless told otherwise.
+          include-hidden-files: true
+          retention-days: 7
+
+      # TODO: add the deploy step for your hosting provider here.
+      # Store credentials as secrets on the matching GitHub environment
+      # (Settings > Environments > development / staging / production).
+      - name: Deploy
+        run: echo "No deploy target configured yet (${{ env.APP_ENV }})."

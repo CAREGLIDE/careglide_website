@@ -1,0 +1,5 @@
+# pnpm settings for this standalone app (pnpm reads them from this file).
+# This repository is not a workspace: there is no `packages:` list.
+allowBuilds:
+  sharp: true
+  unrs-resolver: true

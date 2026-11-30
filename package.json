@@ -9,7 +9,7 @@
     "build:development": "dotenv -e .env.development -- next build",
     "build:staging": "dotenv -e .env.staging -- next build",
     "build:production": "dotenv -e .env.production -- next build",
-    "start": "next start -p 3003",
+    "start": "next start -H 0.0.0.0 -p ${PORT:-3003}",
     "lint": "eslint --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",

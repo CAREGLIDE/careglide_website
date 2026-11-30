@@ -13,7 +13,8 @@ Pages: Home (`/`), About (`/about`), Platform (`/platform`), Careers (`/careers`
 (1440) and mobile (393) design.
 
 > **Before launch:** fill in the contact details and social links in `config/website.config.ts`
-> (`CONTACT`, `SOCIAL_LINKS`, `LEGAL_PATH`), connect the contact form (`lib/contact.ts`), and review
+> (`CONTACT`, `SOCIAL_LINKS`, `LEGAL_PATH`; until then the footer and Contact page show the
+> design's bracketed placeholders), connect the contact form (`lib/contact.ts`), and review
 > the copy marked `TODO` in `constants/`.
 
 ---
@@ -182,12 +183,12 @@ Reveals are plain CSS (`app/globals.css`), GSAP drives the scroll-linked parts, 
 switched off for visitors who ask their system for reduced motion. Pages stay server components:
 only the small pieces above run in the browser.
 
-### Photos
+### Photos and video
 
-Photos live in `public/images/photos` and are listed once in `constants/photos.ts`. The home hero
-comes from the Figma file. The others are stock photos from [Unsplash](https://unsplash.com/license)
-standing in for the grey placeholders in the design. Replace them with CareGlide's own photography
-when it exists, and confirm each licence before launch:
+Photos live in `public/images/photos` and are listed once in `constants/photos.ts`. They are stock
+photos from [Unsplash](https://unsplash.com/license) standing in for the grey placeholders in the
+design. Replace them with CareGlide's own photography when it exists, and confirm each licence
+before launch:
 
 | File                         | Unsplash photo | Photographer        |
 | ---------------------------- | -------------- | ------------------- |
@@ -206,6 +207,21 @@ when it exists, and confirm each licence before launch:
 | `team-clinical.jpg`          | `AZq99Wqunjs`  | Eros Reyes Cabrera  |
 | `team-product.jpg`           | `Of_m3hMsoAA`  | Jud Mackrill        |
 | `team-care.jpg`              | `2obyM4zYt3Y`  | Age Cymru           |
+
+The home hero is a video (`public/videos`, listed in `constants/videos.ts`), made from the clip
+the team supplied, kept as `media-source/doctor_video.mp4` (the source only: it is not served).
+It is encoded without sound for desktop (1204×720, black side bars cropped off, 2.4 MB) and
+phones (540×958, cropped to the doctor on the left as in the mobile design, 1.1 MB). The scroll
+moves it frame by frame, so it has a keyframe every 4 frames (`-g 4`): without that, seeking
+stutters. To re-encode a new clip:
+
+```bash
+ffmpeg -i media-source/doctor_video.mp4 -an -vf "crop=1204:720:38:0,fps=24" -c:v libx264 \
+  -preset slow -crf 24 -g 4 -keyint_min 4 -sc_threshold 0 -bf 0 -pix_fmt yuv420p \
+  -movflags +faststart public/videos/hero-home.mp4
+# phone: -vf "crop=406:720:330:0,scale=540:958,fps=24" -crf 25 → hero-home-mobile.mp4
+# posters: ffmpeg -i public/videos/hero-home.mp4 -frames:v 1 -q:v 3 hero-home-poster.jpg
+```
 
 The app previews inside the platform cards are drawn in code (`DashboardMock`, `PhoneMock`) from
 the sample data in `constants/platform.ts`.

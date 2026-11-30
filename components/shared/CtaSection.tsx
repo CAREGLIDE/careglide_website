@@ -1,6 +1,7 @@
 import Photo from "@/components/shared/Photo";
 import PillButton from "@/components/shared/PillButton";
 import RevealText from "@/components/shared/RevealText";
+import ScrubText from "@/components/shared/ScrubText";
 import { CONTACT_PATH } from "@/config/website.config";
 import { CTA } from "@/constants";
 import { cn } from "@/lib/utils";
@@ -14,9 +15,9 @@ export default function CtaSection({ className }: { className?: string }) {
           <RevealText as="h2" className="fs-32 leading-[1.02] tracking-[-0.05em] lg:fs-48">
             {CTA.heading}
           </RevealText>
-          <RevealText className="w-313 max-w-full fs-20 leading-[1.2] tracking-[-0.03em] lg:w-460 lg:fs-28">
+          <ScrubText className="w-313 max-w-full fs-20 leading-[1.2] tracking-[-0.03em] lg:w-460 lg:fs-28">
             {CTA.body}
-          </RevealText>
+          </ScrubText>
           <div data-reveal className="flex gap-10 pt-16 lg:pt-24">
             <PillButton href={CONTACT_PATH}>{CTA.primary}</PillButton>
             <PillButton href={CONTACT_PATH} tone="light">

@@ -1,11 +1,6 @@
-import {
-  APP_NAME,
-  CONTACT,
-  HOME_PATH,
-  LEGAL_PATH,
-  NAV_ITEMS,
-  SOCIAL_LINKS,
-} from "@/config/website.config";
+import ContactLink from "@/components/shared/ContactLink";
+import { APP_NAME, HOME_PATH, LEGAL_PATH, NAV_ITEMS, SOCIAL_LINKS } from "@/config/website.config";
+import { getContactLine } from "@/lib/contact-details";
 import Link from "next/link";
 
 const LINK =
@@ -13,19 +8,16 @@ const LINK =
 
 /** Site footer: office, navigation, social links, contact details and the wordmark. */
 export default function Footer() {
-  const socials = SOCIAL_LINKS.filter((link) => link.href);
   const year = new Date().getFullYear();
 
   return (
     <footer className="bg-ink">
       <div className="mx-auto flex w-full max-w-1440 flex-col gap-56 px-16 pt-56 pb-36 lg:gap-120 lg:px-60">
         <div className="flex flex-col gap-28 fs-15 leading-[1.6] text-on-dark lg:flex-row lg:gap-160">
-          {CONTACT.address && (
-            <address data-reveal className="not-italic">
-              <p>Head office</p>
-              <p className="whitespace-pre-line">{CONTACT.address}</p>
-            </address>
-          )}
+          <address data-reveal className="not-italic">
+            <p>Head office</p>
+            <p className="whitespace-pre-line">{getContactLine("address").value}</p>
+          </address>
           <nav data-reveal aria-label="Site">
             <ul>
               {NAV_ITEMS.map((item) => (
@@ -37,35 +29,27 @@ export default function Footer() {
               ))}
             </ul>
           </nav>
-          {socials.length > 0 && (
-            <ul data-reveal>
-              {socials.map((link) => (
-                <li key={link.label}>
-                  <a href={link.href} target="_blank" rel="noreferrer" className={LINK}>
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul data-reveal>
+            {SOCIAL_LINKS.map((link) => (
+              <li key={link.label}>
+                <ContactLink
+                  line={{ value: link.label, href: link.href || undefined }}
+                  className={LINK}
+                  external
+                />
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="flex flex-col gap-20 lg:flex-row lg:items-center lg:justify-between">
-          <div className="fs-13 leading-[1.6] text-on-dark-muted empty:hidden lg:empty:block">
-            {CONTACT.phone && (
-              <p>
-                <a href={`tel:${CONTACT.phone.replace(/[^+\d]/g, "")}`} className={LINK}>
-                  {CONTACT.phone}
-                </a>
-              </p>
-            )}
-            {CONTACT.email && (
-              <p>
-                <a href={`mailto:${CONTACT.email}`} className={LINK}>
-                  {CONTACT.email}
-                </a>
-              </p>
-            )}
+          <div className="fs-13 leading-[1.6] text-on-dark-muted">
+            <p>
+              <ContactLink line={getContactLine("phone")} className={LINK} />
+            </p>
+            <p>
+              <ContactLink line={getContactLine("email")} className={LINK} />
+            </p>
           </div>
           <Link
             href={HOME_PATH}

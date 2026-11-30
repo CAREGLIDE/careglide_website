@@ -1,5 +1,5 @@
 import Photo from "@/components/shared/Photo";
-import RevealText from "@/components/shared/RevealText";
+import ScrubText from "@/components/shared/ScrubText";
 import { cn } from "@/lib/utils";
 import type { PhotoType } from "@/types";
 
@@ -24,9 +24,12 @@ export default function PhotoPanel({ photo, eyebrow, body, className }: PhotoPan
           <p data-reveal className="fs-15 leading-[1.1] text-slate">
             {eyebrow}
           </p>
-          <RevealText className="fs-22 leading-[1.18] tracking-[-0.035em] lg:w-660 lg:fs-34">
+          <ScrubText
+            from="#9db6ea"
+            className="fs-22 leading-[1.18] tracking-[-0.035em] lg:w-660 lg:fs-34"
+          >
             {body}
-          </RevealText>
+          </ScrubText>
         </div>
       </div>
     </section>

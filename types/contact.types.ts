@@ -1,3 +1,5 @@
+import type { ContactLine } from "@/lib/contact-details";
+
 /** Types for the Contact page. */
 
 export type ContactFieldName =
@@ -32,6 +34,5 @@ export type ContactSendStatus = "email-opened" | "not-connected";
 /** A label and its value in the head-office card. */
 export interface ContactDetail {
   label: string;
-  value: string;
-  href?: string;
+  line: ContactLine;
 }

@@ -1,5 +1,6 @@
 import Photo from "@/components/shared/Photo";
 import RevealText from "@/components/shared/RevealText";
+import ScrubText from "@/components/shared/ScrubText";
 import { HOME_PORTRAITS, HOME_STATEMENT } from "@/constants/home";
 
 /** The one-line statement, three portraits and the paragraph that explains it. */
@@ -23,9 +24,9 @@ export default function StatementSection() {
           />
         ))}
       </div>
-      <RevealText className="w-full text-center fs-17 leading-[1.35] tracking-[-0.02em] lg:w-914 lg:fs-34 lg:leading-[1.18] lg:tracking-[-0.035em]">
+      <ScrubText className="w-full text-center fs-17 leading-[1.35] tracking-[-0.02em] lg:w-914 lg:fs-34 lg:leading-[1.18] lg:tracking-[-0.035em]">
         {HOME_STATEMENT.body}
-      </RevealText>
+      </ScrubText>
     </section>
   );
 }

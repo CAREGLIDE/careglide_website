@@ -12,8 +12,6 @@ export const CONTACT_HERO = {
 export const CONTACT_OFFICE = {
   eyebrow: "Head office",
   labels: { address: "Address", email: "Email", phone: "Phone", follow: "Follow" },
-  /** Shown while no contact details are set in config/website.config.ts. */
-  fallback: "Use the form and the right person will get back to you.",
 } as const;
 
 export const CONTACT_FORM = {

@@ -2,7 +2,8 @@ import { PHOTOS } from "@/constants/photos";
 import type { PhotoType } from "@/types";
 
 export const HOME_HERO = {
-  wordmark: "CareGlide",
+  /** The two halves of the wordmark part as the hero is scrolled. */
+  wordmark: ["Care", "Glide"],
   headline: ["Care that", "stays", "with you."],
 } as const;
 

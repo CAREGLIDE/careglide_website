@@ -1,14 +1,14 @@
 import Footer from "@/components/shared/Footer";
 import ScrollEffects from "@/components/shared/ScrollEffects";
-import SiteHeader from "@/components/shared/SiteHeader";
+import SideNav from "@/components/shared/SideNav";
 import type { ReactNode } from "react";
 
-/** Every public page: smooth scrolling and reveals, the floating header, the page, the footer. */
+/** Every public page: smooth scrolling and reveals, the side navigation, the page, the footer. */
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <ScrollEffects />
-      <SiteHeader />
+      <SideNav />
       <main>{children}</main>
       <Footer />
     </>

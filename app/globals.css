@@ -26,7 +26,7 @@
   --color-navy-deep: #0d1b3d;
   --color-navy-screen: #1a2947;
   --color-navy-soft: #2a3f74;
-  --color-navy-field: #1a2647;
+  --color-navy-field: #16223f;
 
   /* Light surfaces */
   --color-sky: #dce8ff;
@@ -101,7 +101,7 @@ html.lenis body {
  * Add data-reveal to an element; it animates in once when it enters the viewport.
  *   data-reveal          rise and fade
  *   data-reveal="fade"   fade only
- *   data-reveal="clip"   wipe open from the bottom (photos); the first child settles from a zoom
+ *   data-reveal="clip"   the first child wipes open from the bottom and settles from a zoom (photos)
  * Delay with the --reveal-delay custom property (lib/motion.ts: revealDelay()).
  * Only active once JavaScript has added the "js" class, so content is never hidden without it.
  */
@@ -110,8 +110,7 @@ html.lenis body {
   transform: translate3d(0, 2rem, 0);
   transition:
     opacity 0.9s var(--ease-out-expo),
-    transform 1.2s var(--ease-out-expo),
-    clip-path 1.3s var(--ease-out-expo);
+    transform 1.2s var(--ease-out-expo);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
@@ -120,26 +119,29 @@ html.lenis body {
   transform: none;
 }
 
+/* The wipe is on the first child: a clipped element would never count as "in view". */
 .js [data-reveal="clip"] {
   opacity: 1;
   transform: none;
-  clip-path: inset(100% 0 0 0);
-  will-change: clip-path;
 }
 
 .js [data-reveal="clip"] > :first-child {
+  clip-path: inset(100% 0 0 0);
   transform: scale(1.18);
-  transition: transform 1.8s var(--ease-out-expo);
+  transition:
+    clip-path 1.3s var(--ease-out-expo),
+    transform 1.8s var(--ease-out-expo);
   transition-delay: var(--reveal-delay, 0ms);
+  will-change: clip-path, transform;
 }
 
 .js [data-reveal].is-inview {
   opacity: 1;
   transform: none;
-  clip-path: inset(0 0 0 0);
 }
 
 .js [data-reveal="clip"].is-inview > :first-child {
+  clip-path: inset(0 0 0 0);
   transform: none;
 }
 

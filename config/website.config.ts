@@ -28,13 +28,13 @@ export const NAV_ITEMS: NavItemType[] = [
 export const SITEMAP_PATHS: string[] = NAV_ITEMS.map((item) => item.href);
 
 /**
- * Company contact details. TODO: fill these in.
- * Until a value is set, the site shows the matching CONTACT_PLACEHOLDER as plain text (no link).
+ * Company contact details, shown in the footer and on the Contact page.
+ * If a value is emptied, the site shows the matching CONTACT_PLACEHOLDER as plain text (no link).
  */
 export const CONTACT: { address: string; phone: string; email: string } = {
-  address: "",
-  phone: "",
-  email: "",
+  address: "Santa Fe, NM USA",
+  phone: "+1 (505) 900-1159",
+  email: "info@careglide.ai",
 };
 
 /** Stand-ins from the Figma design, shown while a contact detail is still empty. */

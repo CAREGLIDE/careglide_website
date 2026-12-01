@@ -1,7 +1,7 @@
+import SelectMenu from "@/components/contact/SelectMenu";
 import { CONTACT_FORM } from "@/constants/contact";
 import { cn } from "@/lib/utils";
 import type { ContactField } from "@/types";
-import { ChevronDown } from "lucide-react";
 
 interface FormFieldProps {
   field: ContactField;
@@ -14,7 +14,7 @@ interface FormFieldProps {
 const CONTROL =
   "fs-15 text-ink w-full r-10 bg-white px-14 leading-[1.3] outline-none ring-1 ring-transparent transition-shadow duration-300 hover:ring-sky-deep focus:ring-2 focus:ring-brand aria-invalid:ring-2 aria-invalid:ring-rose-500";
 
-/** A labelled control for the message form: text input, textarea or select. */
+/** A labelled control for the message form: text input, textarea or dropdown. */
 export default function FormField({ field, value, error, onChange, className }: FormFieldProps) {
   const id = `contact-${field.name}`;
   const errorId = `${id}-error`;
@@ -45,29 +45,17 @@ export default function FormField({ field, value, error, onChange, className }: 
       )}
 
       {field.kind === "select" && (
-        <div className="relative">
-          <select
-            {...shared}
-            onChange={(event) => onChange(event.target.value)}
-            className={cn(
-              CONTROL,
-              "h-46 cursor-pointer appearance-none pr-40",
-              !value && "text-slate",
-            )}
-          >
-            <option value="">{CONTACT_FORM.selectPlaceholder}</option>
-            {field.options?.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            aria-hidden
-            strokeWidth={1.75}
-            className="pointer-events-none absolute top-1/2 right-14 size-16 -translate-y-1/2 text-slate"
-          />
-        </div>
+        <SelectMenu
+          id={id}
+          name={field.name}
+          value={value}
+          options={field.options ?? []}
+          placeholder={CONTACT_FORM.selectPlaceholder}
+          invalid={Boolean(error)}
+          describedBy={error ? errorId : undefined}
+          onChange={onChange}
+          className={cn(CONTROL, "h-46")}
+        />
       )}
 
       {field.kind !== "textarea" && field.kind !== "select" && (

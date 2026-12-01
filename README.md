@@ -12,10 +12,10 @@ Pages: Home (`/`), About (`/about`), Platform (`/platform`), Careers (`/careers`
 (`/contact`), built from the Figma file "CareGlide-app" (website "Design 5"), each with its desktop
 (1440) and mobile (393) design.
 
-> **Before launch:** fill in the contact details and social links in `config/website.config.ts`
-> (`CONTACT`, `SOCIAL_LINKS`, `LEGAL_PATH`; until then the footer and Contact page show the
-> design's bracketed placeholders), connect the contact form (`lib/contact.ts`), and review
-> the copy marked `TODO` in `constants/`.
+> **Before launch:** add the social links and the legal page in `config/website.config.ts`
+> (`SOCIAL_LINKS`, `LEGAL_PATH`; until then they show as plain text), connect the contact form
+> (`lib/contact.ts`; for now it opens the visitor's email app addressed to `CONTACT.email`), and
+> review the copy marked `TODO` in `constants/`.
 
 ---
 

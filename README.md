@@ -12,10 +12,15 @@ Pages: Home (`/`), About (`/about`), Platform (`/platform`), Careers (`/careers`
 (`/contact`), built from the Figma file "CareGlide-app" (website "Design 5"), each with its desktop
 (1440) and mobile (393) design.
 
-> **Before launch:** add the social links and the legal page in `config/website.config.ts`
-> (`SOCIAL_LINKS`, `LEGAL_PATH`; until then they show as plain text), connect the contact form
-> (`lib/contact.ts`; for now it opens the visitor's email app addressed to `CONTACT.email`), and
-> review the copy marked `TODO` in `constants/`.
+Terms and privacy (`/legal/privacy`, `/legal/terms`) is one page with a switcher: each document
+has its own address so it can be shared, and `/legal`, `/privacy` and `/terms` redirect to it
+(the mobile app links to `/privacy` and `/terms`). It has no Figma frame; it follows the site's
+type, colours and motion.
+
+> **Before launch:** add the social links in `config/website.config.ts` (`SOCIAL_LINKS`; until
+> then they show as plain text), have the terms and privacy text in `constants/legal.ts` approved,
+> connect the contact form (`lib/contact.ts`; for now it opens the visitor's email app addressed
+> to `CONTACT.email`), and review the copy marked `TODO` in `constants/`.
 
 ---
 

@@ -20,6 +20,15 @@ const nextConfig: NextConfig = {
   // Makes the resolved address available wherever config/env.ts reads NEXT_PUBLIC_SITE_URL.
   env: { NEXT_PUBLIC_SITE_URL: siteUrl() },
 
+  // /legal opens the privacy policy. /privacy and /terms are the short links the mobile app uses.
+  async redirects() {
+    return [
+      { source: "/legal", destination: "/legal/privacy", permanent: false },
+      { source: "/privacy", destination: "/legal/privacy", permanent: true },
+      { source: "/terms", destination: "/legal/terms", permanent: true },
+    ];
+  },
+
   // Photos and video in public/ aren't fingerprinted, so without this they are re-checked on
   // every visit. Rename a file when you replace it and need visitors to get the new one at once.
   async headers() {

@@ -1,6 +1,8 @@
 "use client";
 
+import { LEGAL_PATH } from "@/config/website.config";
 import { prefersReducedMotion } from "@/lib/motion";
+import { setSmoothScroll } from "@/lib/smooth-scroll";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -24,6 +26,7 @@ export default function ScrollEffects() {
 
     const lenis = new Lenis({ duration: 1.15, anchors: true });
     lenisRef.current = lenis;
+    setSmoothScroll(lenis);
     lenis.on("scroll", ScrollTrigger.update);
 
     const tick = (time: number) => lenis.raf(time * 1000);
@@ -34,6 +37,7 @@ export default function ScrollEffects() {
       gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
+      setSmoothScroll(null);
     };
   }, []);
 
@@ -73,10 +77,24 @@ export default function ScrollEffects() {
   }, []);
 
   // A new page starts at the top, with scroll-driven animations measured against its layout.
+  // Switching between tabs of one page (the legal documents) keeps the visitor where they are.
+  const previousPathRef = useRef(pathname);
   useEffect(() => {
-    lenisRef.current?.scrollTo(0, { immediate: true });
+    const previous = previousPathRef.current;
+    previousPathRef.current = pathname;
+    if (!isTabSwitch(previous, pathname)) lenisRef.current?.scrollTo(0, { immediate: true });
     ScrollTrigger.refresh();
   }, [pathname]);
 
   return null;
+}
+
+/** Pages whose tabs are separate addresses under one path, e.g. /legal/privacy and /legal/terms. */
+const TABBED_PATHS = [LEGAL_PATH];
+
+function isTabSwitch(from: string, to: string): boolean {
+  return (
+    from !== to &&
+    TABBED_PATHS.some((path) => from.startsWith(`${path}/`) && to.startsWith(`${path}/`))
+  );
 }

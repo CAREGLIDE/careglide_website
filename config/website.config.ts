@@ -14,6 +14,10 @@ export const ABOUT_PATH = "/about";
 export const PLATFORM_PATH = "/platform";
 export const CAREERS_PATH = "/careers";
 export const CONTACT_PATH = "/contact";
+/** Terms and privacy. Each document lives at LEGAL_PATH/<tab>; the bare path opens the privacy policy. */
+export const LEGAL_PATH = "/legal";
+export const PRIVACY_PATH = `${LEGAL_PATH}/privacy`;
+export const TERMS_PATH = `${LEGAL_PATH}/terms`;
 
 /** Site navigation (shown in the footer). */
 export const NAV_ITEMS: NavItemType[] = [
@@ -25,7 +29,11 @@ export const NAV_ITEMS: NavItemType[] = [
 ];
 
 /** Pages listed in sitemap.xml. Add every public page here. */
-export const SITEMAP_PATHS: string[] = NAV_ITEMS.map((item) => item.href);
+export const SITEMAP_PATHS: string[] = [
+  ...NAV_ITEMS.map((item) => item.href),
+  PRIVACY_PATH,
+  TERMS_PATH,
+];
 
 /**
  * Company contact details, shown in the footer and on the Contact page.
@@ -50,6 +58,3 @@ export const SOCIAL_LINKS: NavItemType[] = [
   { href: "", label: "Instagram" },
   { href: "", label: "YouTube" },
 ];
-
-/** Terms and privacy page. TODO: add the page, then set its path. */
-export const LEGAL_PATH: string = "";

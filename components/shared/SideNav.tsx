@@ -69,12 +69,10 @@ export default function SideNav() {
     })),
   ];
   const count = items.length;
+  // -1 on a page outside the menu (Terms and privacy): no row is marked current.
   const indexOf = (path: string) =>
-    Math.max(
-      items.findIndex((item) =>
-        item.href === HOME_PATH ? path === item.href : path.startsWith(item.href),
-      ),
-      0,
+    items.findIndex((item) =>
+      item.href === HOME_PATH ? path === item.href : path.startsWith(item.href),
     );
   // A click counts until the page has actually changed.
   const activeIndex =

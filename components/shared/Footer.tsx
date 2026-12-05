@@ -1,5 +1,11 @@
 import ContactLink from "@/components/shared/ContactLink";
-import { APP_NAME, HOME_PATH, LEGAL_PATH, NAV_ITEMS, SOCIAL_LINKS } from "@/config/website.config";
+import {
+  APP_NAME,
+  HOME_PATH,
+  NAV_ITEMS,
+  PRIVACY_PATH,
+  SOCIAL_LINKS,
+} from "@/config/website.config";
 import { getContactLine } from "@/lib/contact-details";
 import Link from "next/link";
 
@@ -59,13 +65,9 @@ export default function Footer() {
           </Link>
           <div className="fs-13 leading-[1.6] text-on-dark-muted lg:text-right">
             <p>
-              {LEGAL_PATH ? (
-                <Link href={LEGAL_PATH} className={LINK}>
-                  Terms and privacy
-                </Link>
-              ) : (
-                "Terms and privacy"
-              )}
+              <Link href={PRIVACY_PATH} className={LINK}>
+                Terms and privacy
+              </Link>
             </p>
             <p>
               © {year} {APP_NAME}
